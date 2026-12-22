@@ -1,0 +1,30 @@
+{
+  "name": "qqbot-console",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "QQ 机器人控制台：扫码绑定 + 可视化 GUI 管理与操控",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "bind": "node scripts/bind.mjs",
+    "desktop:build": "powershell -ExecutionPolicy Bypass -File desktop/build.ps1",
+    "launcher:build": "powershell -ExecutionPolicy Bypass -File desktop/build-launcher.ps1",
+    "test": "node test/run.mjs",
+    "test:fast": "node test/run.mjs --fast",
+    "check": "node --check src/index.mjs && node --check src/version.mjs && node --check src/atomic-fs.mjs && node --check src/config.mjs && node --check src/store.mjs && node --check src/errors.mjs && node --check src/ai.mjs && node --check src/image.mjs && node --check src/imagegen.mjs && node --check src/tts.mjs && node --check src/asr.mjs && node --check src/playground.mjs && node --check src/plugins.mjs && node --check src/plugin-install.mjs && node --check src/pricing.mjs && node --check src/mcp.mjs && node --check src/cron.mjs && node --check src/proactive.mjs && node --check src/meme.mjs && node --check src/python-plugin.mjs && node --check src/access.mjs && node --check src/knowledge.mjs && node --check src/qr.mjs && node --check src/bot-manager.mjs && node --check src/reply-engine.mjs && node --check src/server.mjs && node --check scripts/bind.mjs && node --check public/app.js && node --check public/pages.js && node --check public/utils.js"
+  },
+  "dependencies": {
+    "@tencent-connect/qqbot-connector": "^1.2.0",
+    "@tencent-connect/qqbot-nodejs": "^1.0.5",
+    "mpg123-decoder": "^1.0.3",
+    "qrcode": "^1.5.4",
+    "silk-wasm": "^3.7.1"
+  }
+}
+
+
+
+

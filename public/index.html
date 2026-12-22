@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QQ 机器人控制台</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <!-- 主题必须在样式表之前同步应用，否则暗色下会先闪一下白 -->
+  <script src="/theme-init.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 登录遮罩：启用鉴权且未登录时显示，挡住整个控制台 -->
+  <div class="login-mask" id="login-mask" hidden>
+    <form class="login-box" id="login-form">
+      <div class="login-brand">
+        <span class="brand-mark">
+          <img src="/logo.png" alt="QQBot Console" />
+        </span>
+        <div>
+          <div class="brand-title">QQ 机器人控制台</div>
+          <div class="brand-sub">请输入管理密码解锁</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="login-password">控制台密码</label>
+        <input id="login-password" type="password" autocomplete="current-password" required
+               placeholder="请输入密码" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-login" type="submit">登录</button>
+      </div>
+      <div class="result" id="login-result"></div>
+    </form>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">
+          <img src="/logo.png" alt="QQBot Console" />
+        </span>
+        <div>
+          <div class="brand-title">QQ 机器人控制台</div>
+          <div class="brand-sub">本地管理 <span class="ver-pill">v<span id="app-version">1.4</span></span></div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <div class="nav-group-label">工作台</div>
+        <button class="nav-item is-active" data-view="dashboard" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <span>概览</span>
+        </button>
+        <button class="nav-item" data-view="messages" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+          <span>实时消息</span>
+          <span class="badge" id="nav-msg-badge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="conversations" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><path d="M8 6h12"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><path d="M8 12h12"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/><path d="M8 18h8"/></svg></span>
+          <span>会话管理</span>
+        </button>
+        <button class="nav-item" data-view="playground" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+          <span>对话测试</span>
+        </button>
+
+        <div class="nav-group-label">AI 与模型</div>
+        <button class="nav-item" data-view="providers" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 4 5.7 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.7-4-9s1.5-6.5 4-9z"/></svg></span>
+          <span>提供商与容灾</span>
+        </button>
+        <button class="nav-item" data-view="personas" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+          <span>人格库</span>
+        </button>
+        <button class="nav-item" data-view="knowledge" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13v-4"/></svg></span>
+          <span>知识库</span>
+        </button>
+
+        <div class="nav-group-label">自动化与扩展</div>
+        <button class="nav-item" data-view="plugins" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.5 12 12l8.7-4.5M12 22V12"/></svg></span>
+          <span>插件市场</span>
+        </button>
+        <button class="nav-item" data-view="cron" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <span>定时任务</span>
+        </button>
+        <button class="nav-item" data-view="proactive" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg></span>
+          <span>主动消息</span>
+        </button>
+        <button class="nav-item" data-view="meme" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg></span>
+          <span>表情包</span>
+        </button>
+
+        <div class="nav-group-label">系统</div>
+        <button class="nav-item" data-view="logs" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/></svg></span>
+          <span>日志中心</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          <span>系统设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="conn" id="conn-state">
+          <span class="dot" id="conn-dot"></span>
+          <span id="conn-text">连接中…</span>
+        </div>
+        <div class="hint" id="conn-detail"></div>
+        <div class="theme-row">
+          <button class="theme-btn" id="btn-theme" type="button" title="切换浅色 / 暗色主题">
+            <span id="theme-icon">◐</span>
+            <span id="theme-label">主题：跟随系统</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- ── 概览 ───────────────────────────────────────── -->
+      <section class="view is-active" id="view-dashboard">
+        <header class="view-head">
+          <h1>概览</h1>
+          <div class="actions">
+            <button class="btn" id="btn-refresh" type="button">刷新</button>
+          </div>
+        </header>
+
+        <div class="toast-slot" id="dash-toast"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>机器人状态</h2>
+              <span class="pill" id="state-pill">未知</span>
+            </div>
+            <dl class="kv" id="status-kv">
+              <dt>AppID</dt><dd id="st-appid">—</dd>
+              <dt>运行时长</dt><dd id="st-uptime">—</dd>
+              <dt>环境</dt><dd id="st-env">—</dd>
+              <dt>Markdown</dt><dd id="st-md">—</dd>
+              <dt>最后错误</dt><dd id="st-err">—</dd>
+            </dl>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-start" type="button">启动</button>
+              <button class="btn" id="btn-restart" type="button">重启</button>
+              <button class="btn btn-danger" id="btn-stop" type="button">停止</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>扫码绑定</h2>
+              <span class="pill" id="bind-pill">未开始</span>
+            </div>
+            <p class="muted">
+              用手机 QQ 扫描二维码完成绑定，AppID 与 AppSecret 会自动写入本地配置。
+            </p>
+            <div class="qr-wrap">
+              <img id="bind-qr" alt="绑定二维码" hidden />
+              <div class="qr-placeholder" id="bind-placeholder">还没有二维码</div>
+            </div>
+            <div class="bind-url" id="bind-url"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-bind" type="button">开始扫码绑定</button>
+              <button class="btn" id="btn-bind-cancel" type="button">取消</button>
+            </div>
+            <details class="manual">
+              <summary>手动填写 AppID / AppSecret</summary>
+              <div class="form-row">
+                <label for="cred-appid">AppID</label>
+                <input id="cred-appid" type="text" placeholder="例如 102000001" autocomplete="off" />
+              </div>
+              <div class="form-row">
+                <label for="cred-secret">AppSecret</label>
+                <input id="cred-secret" type="password" placeholder="留空表示不修改" autocomplete="off" />
+              </div>
+              <div class="btn-row">
+                <button class="btn" id="btn-save-cred" type="button">保存凭据</button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>快速发送</h2>
+          </div>
+          <p class="muted">
+            私聊填用户 openid，群聊填群 openid。带上「触发消息 ID」即为被动回复（不受主动消息额度限制）。
+          </p>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="quick-scope">目标</label>
+              <select id="quick-scope">
+                <option value="c2c">私聊（c2c）</option>
+                <option value="group">群聊（group）</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="quick-target">targetId</label>
+              <input id="quick-target" type="text" placeholder="openid" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="quick-msgid">触发消息 ID（可选）</label>
+              <input id="quick-msgid" type="text" placeholder="被动回复窗口" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="quick-content">内容</label>
+            <textarea id="quick-content" rows="3" placeholder="要发送的文字"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-quick-send" type="button">发送</button>
+            <label class="check">
+              <input type="checkbox" id="quick-markdown" />
+              <span>以 Markdown 发送（需机器人有权限）</span>
+            </label>
+          </div>
+          <div class="result" id="quick-result"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>AI 用量</h2>
+            <div class="actions">
+              <button class="btn btn-small" id="btn-usage-refresh" type="button">刷新</button>
+              <button class="btn btn-small" id="btn-usage-clear" type="button">清零</button>
+            </div>
+          </div>
+          <p class="muted">
+            统计 AI 调用的 token 消耗。费用需在「设置 → AI 对话」里填入单价后才能估算。
+          </p>
+          <dl class="kv" id="usage-kv">
+            <dt>今日调用</dt><dd id="usage-today-calls">—</dd>
+            <dt>今日 token</dt><dd id="usage-today-tokens">—</dd>
+            <dt>今日费用</dt><dd id="usage-today-cost">—</dd>
+            <dt>最近 7 天</dt><dd id="usage-recent">—</dd>
+            <dt>累计</dt><dd id="usage-all">—</dd>
+          </dl>
+          <div class="usage-daily" id="usage-daily"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>运行日志</h2>
+            <button class="btn btn-small" id="btn-clear-logs" type="button">清空显示</button>
+          </div>
+          <div class="log" id="log-list"></div>
+        </div>
+      </section>
+
+      <!-- ── 消息 ───────────────────────────────────────── -->
+      <section class="view" id="view-messages">
+        <header class="view-head">
+          <h1>消息</h1>
+          <div class="actions">
+            <label class="check">
+              <input type="checkbox" id="filter-in" checked />
+              <span>收</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="filter-out" checked />
+              <span>发</span>
+            </label>
+            <button class="btn" id="btn-msg-refresh" type="button">刷新</button>
+            <button class="btn btn-danger" id="btn-msg-clear" type="button">清空历史</button>
+          </div>
+        </header>
+
+        <div class="toast-slot" id="msg-toast"></div>
+
+        <div class="msg-search">
+          <input id="msg-search" type="search" placeholder="搜索消息内容 / 发送者 / 模式…（回车立即搜索）" />
+          <button class="btn btn-small" id="btn-msg-search-clear" type="button">清空</button>
+          <span class="muted" id="msg-search-stat"></span>
+        </div>
+
+        <div class="split">
+          <div class="pane">
+            <div class="pane-head">
+              <span>实时消息流</span>
+              <label class="check">
+                <input type="checkbox" id="autoscroll" checked />
+                <span>自动滚动</span>
+              </label>
+            </div>
+            <div class="stream" id="msg-stream"></div>
+            <div class="msg-more">
+              <button class="btn btn-small" id="btn-msg-more" type="button" hidden>加载更多</button>
+            </div>
+          </div>
+
+          <div class="pane pane-side">
+            <div class="pane-head"><span>发送消息</span></div>
+            <div class="form-row">
+              <label for="send-scope">目标</label>
+              <select id="send-scope">
+                <option value="c2c">私聊（c2c）</option>
+                <option value="group">群聊（group）</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="send-target">targetId</label>
+              <input id="send-target" type="text" placeholder="openid" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="send-content">内容</label>
+              <textarea id="send-content" rows="5" placeholder="要发送的文字"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-send" type="button">发送文字</button>
+            </div>
+
+            <hr />
+
+            <div class="form-row">
+              <label for="media-kind">媒体类型</label>
+              <select id="media-kind">
+                <option value="image">图片</option>
+                <option value="video">视频</option>
+                <option value="voice">语音</option>
+                <option value="file">文件</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="media-url">URL</label>
+              <input id="media-url" type="text" placeholder="https://..." autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="media-path">本地路径（与 URL 二选一）</label>
+              <input id="media-path" type="text" placeholder="D:\pics\a.png" autocomplete="off" />
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-send-media" type="button">发送媒体</button>
+            </div>
+            <div class="result" id="send-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 会话 ───────────────────────────────────────── -->
+      <section class="view" id="view-conversations">
+        <header class="view-head">
+          <h1>会话</h1>
+          <div class="actions">
+            <button class="btn" id="btn-conv-refresh" type="button">刷新</button>
+            <button class="btn btn-danger" id="btn-conv-clear-all" type="button">清空全部记忆</button>
+          </div>
+        </header>
+
+        <div class="toast-slot" id="conv-toast"></div>
+
+        <div class="split">
+          <div class="pane">
+            <div class="pane-head"><span>会话列表</span></div>
+            <div class="conv-list" id="conv-list"></div>
+          </div>
+          <div class="pane pane-side">
+            <div class="pane-head">
+              <span id="conv-title">对话历史</span>
+              <button class="btn btn-small btn-danger" id="btn-conv-clear" type="button" hidden>清空</button>
+            </div>
+            <div class="chat" id="conv-history"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 对话窗口 ───────────────────────────────────── -->
+      <section class="view" id="view-playground">
+        <header class="view-head">
+          <h1>对话窗口</h1>
+          <div class="actions">
+            <span class="pill" id="pg-mode-pill">沙盒（不会真的发消息）</span>
+            <button class="btn" id="btn-pg-refresh" type="button">刷新</button>
+            <button class="btn btn-danger" id="btn-pg-clear" type="button">清空</button>
+          </div>
+        </header>
+
+        <div class="toast-slot" id="pg-toast"></div>
+
+        <div class="split">
+          <div class="pane">
+            <div class="pane-head">
+              <span>调试对话</span>
+              <div class="actions">
+                <select id="pg-kind" title="模拟来源">
+                  <option value="c2c">私聊</option>
+                  <option value="group">群聊（被 @）</option>
+                </select>
+              </div>
+            </div>
+            <div class="chat" id="pg-chat"></div>
+            <div class="form-row" style="margin-top:10px">
+              <textarea id="pg-input" rows="3" placeholder="输入要发给机器人的消息，回车发送（Shift+回车换行）"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-pg-send" type="button">发送</button>
+              <span class="field-hint">走完整回复链路（人设 / 指令 / 发图 / 发语音），但不会真的发给 QQ。</span>
+            </div>
+          </div>
+
+          <div class="pane pane-side">
+            <div class="pane-head"><span>快捷指令</span></div>
+            <div class="btn-row" id="pg-quick">
+              <button class="btn btn-small" data-cmd="/help" type="button">/help</button>
+              <button class="btn btn-small" data-cmd="/status" type="button">/status</button>
+              <button class="btn btn-small" data-cmd="/clear" type="button">/clear</button>
+              <button class="btn btn-small" data-cmd="/image 哈哈哈" type="button">发图</button>
+              <button class="btn btn-small" data-cmd="/voice 你好呀" type="button">发语音</button>
+              <button class="btn btn-small" data-cmd="来张表情包" type="button">让它发图</button>
+              <button class="btn btn-small" data-cmd="用语音说句话" type="button">让它说话</button>
+            </div>
+
+            <hr />
+
+            <div class="pane-head"><span>即时调音色</span></div>
+            <p class="muted">这里的改动会直接写入设置，影响真实机器人。</p>
+            <div class="form-row">
+              <label for="pg-tts-engine">音色来源</label>
+              <select id="pg-tts-engine">
+                <option value="system">系统语音</option>
+                <option value="aliyun">阿里云语音</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="pg-tts-voice">音色</label>
+              <select id="pg-tts-voice"></select>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-small" id="btn-pg-save-voice" type="button">保存音色</button>
+              <button class="btn btn-small" id="btn-pg-test-voice" type="button">试听</button>
+            </div>
+            <div class="result" id="pg-voice-result"></div>
+
+            <hr />
+
+            <div class="pane-head"><span>本次统计</span></div>
+            <dl class="kv" id="pg-stats">
+              <dt>消息</dt><dd id="pg-stat-msg">0</dd>
+              <dt>会话</dt><dd id="pg-stat-conv">0</dd>
+              <dt>会发出</dt><dd id="pg-stat-sent">0</dd>
+            </dl>
+            <p class="muted">
+              沙盒里的对话与消息只存在内存中，不写入 <code>data/</code>，也不影响真实机器人的会话记忆。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 设置 ───────────────────────────────────────── -->
+      <section class="view" id="view-settings">
+        <header class="view-head">
+          <h1>设置</h1>
+          <div class="actions">
+            <button class="btn" id="btn-config-refresh" type="button">重新加载</button>
+            <button class="btn btn-danger" id="btn-config-reset" type="button">恢复默认</button>
+            <button class="btn btn-primary" id="btn-config-save" type="button">保存设置</button>
+          </div>
+        </header>
+
+        <div class="toast-slot" id="settings-toast"></div>
+
+                <div class="subtabs" id="settings-subtabs" role="tablist">
+          <button class="subtab is-active" data-settings-tab="bot" type="button" role="tab">机器人与连接</button>
+          <button class="subtab" data-settings-tab="ai" type="button" role="tab">AI 对话</button>
+          <button class="subtab" data-settings-tab="media" type="button" role="tab">语音与图像</button>
+          <button class="subtab" data-settings-tab="security" type="button" role="tab">安全与备份</button>
+        </div>
+
+        <div class="settings-panel is-active" data-settings-panel="bot">
+          <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>机器人</h2></div>
+            <div class="form-row">
+              <label for="cfg-appid">AppID</label>
+              <input id="cfg-appid" type="text" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-secret">AppSecret</label>
+              <input id="cfg-secret" type="password" placeholder="留空表示不修改" autocomplete="off" />
+              <div class="field-hint" id="cfg-secret-hint"></div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-source">接入平台标识</label>
+              <input id="cfg-source" type="text" placeholder="留空显示为「第三方机器人」" autocomplete="off" />
+            </div>
+            <label class="check">
+              <input type="checkbox" id="cfg-sandbox" />
+              <span>使用沙箱环境（需要平台侧开通）</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="cfg-markdown" />
+              <span>机器人已具备 Markdown 权限</span>
+            </label>
+            <div class="form-row">
+              <label for="cfg-reconnect">重连次数上限（-1 = 无限）</label>
+              <input id="cfg-reconnect" type="number" min="-1" step="1" />
+            </div>
+            <label class="check">
+              <input type="checkbox" id="cfg-autostart" />
+              <span>控制台启动时自动连接机器人</span>
+            </label>
+          </div>
+        <div class="card">
+          <div class="card-head"><h2>回复行为</h2></div>
+          <div class="checks-2">
+            <label class="check"><input type="checkbox" id="cfg-reply-c2c" /><span>私聊自动回复</span></label>
+            <label class="check"><input type="checkbox" id="cfg-reply-mention" /><span>群里被 @ 时回复</span></label>
+            <label class="check"><input type="checkbox" id="cfg-reply-always" /><span>群里所有消息都回复（需平台开通群全量消息）</span></label>
+            <label class="check"><input type="checkbox" id="cfg-ignore-self" /><span>忽略其他机器人 / 自己的消息</span></label>
+            <label class="check"><input type="checkbox" id="cfg-commands" /><span>启用内置指令（/help /echo /status /clear）</span></label>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-dedup">去重窗口（毫秒）</label>
+              <input id="cfg-dedup" type="number" min="0" step="1000" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-maxchars">单条回复最大字符数</label>
+              <input id="cfg-maxchars" type="number" min="100" step="100" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-port">控制台端口</label>
+              <input id="cfg-port" type="number" min="0" max="65535" step="1" />
+              <div class="field-hint">改动端口需要重启控制台进程才生效。</div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-host">监听地址</label>
+              <input id="cfg-host" type="text" />
+              <div class="field-hint">127.0.0.1 仅本机可访问；改 0.0.0.0 会暴露到局域网（此时必须启用登录，否则拒绝启动）。</div>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+
+        <div class="settings-panel" data-settings-panel="ai">
+          <div class="card">
+            <div class="card-head"><h2>AI 对话</h2></div>
+            <label class="check">
+              <input type="checkbox" id="cfg-ai-enabled" />
+              <span>启用 AI 自动回复</span>
+            </label>
+            <div class="form-row">
+              <label for="cfg-ai-provider">默认提供商（全局生效）</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="cfg-ai-provider" style="flex:1;">
+                  <option value="">（使用下方直连配置）</option>
+                </select>
+                <button class="btn btn-small" id="btn-goto-providers" type="button">管理提供商</button>
+              </div>
+              <div class="field-hint" id="cfg-ai-provider-hint"></div>
+            </div>
+            <div id="cfg-ai-direct-fields">
+              <div class="form-row">
+                <label for="cfg-ai-baseurl">Base URL（OpenAI 兼容）</label>
+                <input id="cfg-ai-baseurl" type="text" autocomplete="off" placeholder="https://api.openai.com/v1" />
+              </div>
+              <div class="form-row">
+                <label for="cfg-ai-key">API Key</label>
+                <input id="cfg-ai-key" type="password" placeholder="留空表示不修改" autocomplete="off" />
+                <div class="field-hint" id="cfg-ai-key-hint"></div>
+              </div>
+              <div class="form-row">
+                <label for="cfg-ai-model">模型</label>
+                <input id="cfg-ai-model" type="text" autocomplete="off" placeholder="gpt-4o-mini" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-ai-system">系统提示词</label>
+              <textarea id="cfg-ai-system" rows="4"></textarea>
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="cfg-ai-temp">temperature</label>
+                <input id="cfg-ai-temp" type="number" min="0" max="2" step="0.1" />
+              </div>
+              <div class="form-row">
+                <label for="cfg-ai-maxtok">max tokens</label>
+                <input id="cfg-ai-maxtok" type="number" min="1" step="1" />
+              </div>
+              <div class="form-row">
+                <label for="cfg-ai-turns">携带历史轮数</label>
+                <input id="cfg-ai-turns" type="number" min="0" step="1" />
+              </div>
+              <div class="form-row">
+                <label for="cfg-ai-timeout">超时（毫秒）</label>
+                <input id="cfg-ai-timeout" type="number" min="1000" step="1000" />
+              </div>
+            </div>
+
+            <hr />
+
+            <div class="form-row">
+              <label for="cfg-ai-price-template">参考价模板（选模型自动填价）</label>
+              <select id="cfg-ai-price-template">
+                <option value="">（不套用，手动填写）</option>
+              </select>
+              <div class="field-hint" id="cfg-ai-price-hint">
+                只用于估算费用，不影响实际扣费。价格会变，请以账单为准。
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="cfg-ai-price-prompt">输入单价（元 / 千 tokens）</label>
+                <input id="cfg-ai-price-prompt" type="number" min="0" step="0.000001" placeholder="0" />
+              </div>
+              <div class="form-row">
+                <label for="cfg-ai-price-completion">输出单价（元 / 千 tokens）</label>
+                <input id="cfg-ai-price-completion" type="number" min="0" step="0.000001" placeholder="0" />
+              </div>
+            </div>
+            <div class="field-hint" id="cfg-ai-price-equiv"></div>
+
+            <div class="btn-row">
+              <button class="btn" id="btn-ai-test" type="button">测试连通性</button>
+              <button class="btn btn-small" id="btn-ai-price-fill" type="button">按当前模型填价</button>
+            </div>
+            <div class="result" id="ai-test-result"></div>
+          </div>
+        </div>
+
+        <div class="settings-panel" data-settings-panel="media">
+        <div class="card">
+          <div class="card-head"><h2>阿里云多模态独立密钥</h2><span class="pill is-accent">推荐</span></div>
+          <p class="muted">
+            语音合成（Qwen3-TTS）、语音识别（ASR）和 AI 画图均调用阿里云 DashScope 接口。
+            填写独立密钥后，即使将主对话提供商切换为 DeepSeek / OpenAI 等其他服务商，多媒体功能也能正常工作；
+            留空时自动回退到当前生效的 AI 对话密钥。
+          </p>
+          <div class="form-row">
+            <label for="cfg-aliyun-key">阿里云 DashScope API Key</label>
+            <div class="input-group">
+              <input id="cfg-aliyun-key" type="password" placeholder="sk-...（留空表示不修改 / 跟随默认 AI 密钥）" autocomplete="off" />
+              <button class="btn btn-small btn-danger" id="btn-aliyun-key-clear" type="button">清空独立密钥</button>
+            </div>
+            <div class="field-hint" id="cfg-aliyun-key-hint">未设置独立密钥</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>图片</h2></div>
+          <p class="muted">
+            开启后，AI 会在需要表达情绪时自己弄一张图片发给用户。
+            也可以随时用 <code>/image 关键词</code> 手动发一张。
+          </p>
+          <label class="check">
+            <input type="checkbox" id="cfg-img-enabled" />
+            <span>允许机器人发图片</span>
+          </label>
+          <div class="form-row">
+            <label for="cfg-img-engine">图片来源</label>
+            <select id="cfg-img-engine">
+              <option value="auto">自动：要表情包就搜图，「画一个」就 AI 生图（推荐）</option>
+              <option value="search">只用网络搜图（找现成的表情包）</option>
+              <option value="generate">只用 AI 生图（现场画，需 API Key，约十几秒）</option>
+            </select>
+            <div class="field-hint" id="img-engine-hint"></div>
+          </div>
+          <div id="img-search-options">
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="cfg-img-source">搜图渠道</label>
+                <select id="cfg-img-source">
+                  <option value="auto">自动（优先百度，失败换必应）</option>
+                  <option value="baidu">只用百度</option>
+                  <option value="bing">只用必应</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="cfg-img-maxmb">单张上限（MB）</label>
+                <input id="cfg-img-maxmb" type="number" min="0.5" max="25" step="0.5" />
+                <div class="field-hint">QQ 平台图片上限 30MB，这里建议不超过 10MB。</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="img-gen-options">
+            <hr />
+            <p class="muted" id="imggen-usage">
+              AI 生图调用阿里云文生图（用的是「AI 对话」里填的那个 API Key）。
+              一次约十几秒，失败会自动回退去搜图。
+            </p>
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="cfg-img-model">画图模型</label>
+                <select id="cfg-img-model"></select>
+                <div class="field-hint" id="img-model-hint"></div>
+              </div>
+              <div class="form-row">
+                <label for="cfg-img-size">画布尺寸</label>
+                <select id="cfg-img-size"></select>
+              </div>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="cfg-img-fallback" />
+              <span>生图失败时自动回退去搜图（保证尽量把图发出去）</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="cfg-img-notify" />
+              <span>画图前先说一句「我画一下，稍等…」（生图较慢，避免用户干等）</span>
+            </label>
+
+            <hr />
+
+            <p class="muted">试画一张：输入画面描述，看能不能画出来（会真实消耗一次生图调用）。</p>
+            <div class="form-row">
+              <label for="imggen-test-prompt">画面描述</label>
+              <input id="imggen-test-prompt" type="text" value="一只橘猫戴着墨镜在沙滩上喝椰汁，卡通风格" />
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-imagegen-test" type="button">试画一张</button>
+            </div>
+            <div class="result" id="imagegen-test-result"></div>
+            <div id="imagegen-preview"></div>
+          </div>
+
+          <hr />
+
+          <label class="check">
+            <input type="checkbox" id="cfg-img-protocol" />
+            <span>兼容文本协议（模型不支持工具调用时，用 <code>[image:关键词]</code> 触发）</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="cfg-img-followup" />
+            <span>发图后再补一句话（更自然，但多消耗一次 AI 调用）</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>看图与分条</h2></div>
+          <p class="muted">
+            「看图」指用户发来图片时，让 AI 真的看懂图片内容再回应（需要模型支持多模态，如
+            <code>gpt-4o</code>、<code>qwen-vl</code>、<code>glm-4v</code> 等）。
+          </p>
+          <label class="check">
+            <input type="checkbox" id="cfg-vision-enabled" />
+            <span>用户发图片时让 AI「看图」理解内容</span>
+          </label>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-vision-maxmb">单张读取上限（MB）</label>
+              <input id="cfg-vision-maxmb" type="number" min="0.1" max="10" step="0.5" />
+              <div class="field-hint">转 base64 后体积会变大，别设太大。</div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-vision-maximages">一次最多几张</label>
+              <input id="cfg-vision-maximages" type="number" min="0" max="10" step="1" />
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="cfg-multimessage" />
+            <span>允许 AI 把话分成多条消息发出（更像真人：<code>send_message</code> 工具）</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>语音</h2></div>
+          <p class="muted">
+            开启后 AI 可以用语音说话（<code>send_voice</code> 工具），也可以随时用
+            <code>/voice 文本</code> 手动发一条。QQ 语音只接受 SILK 格式，程序会自动转码。
+          </p>
+          <label class="check">
+            <input type="checkbox" id="cfg-tts-enabled" />
+            <span>允许机器人发语音</span>
+          </label>
+
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-tts-engine">音色来源</label>
+              <select id="cfg-tts-engine">
+                <option value="system">系统语音（离线免费，音色较少）</option>
+                <option value="aliyun">阿里云语音（音色多、更自然，用 AI 的 API Key）</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="tts-voice">音色</label>
+              <select id="tts-voice"></select>
+              <div class="field-hint" id="tts-voice-hint"></div>
+            </div>
+          </div>
+
+          <div class="form-grid" id="tts-system-params">
+            <div class="form-row">
+              <label for="cfg-tts-rate">语速（系统语音，-10 ~ 10）</label>
+              <input id="cfg-tts-rate" type="number" min="-10" max="10" step="1" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-tts-volume">音量（系统语音，0 ~ 100）</label>
+              <input id="cfg-tts-volume" type="number" min="0" max="100" step="5" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-tts-maxchars">单次朗读上限（字）</label>
+              <input id="cfg-tts-maxchars" type="number" min="20" max="1000" step="10" />
+              <div class="field-hint">超过上限就不朗读，改为文字回复。</div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-tts-model">阿里云模型</label>
+              <select id="cfg-tts-model"></select>
+              <div class="field-hint" id="cfg-tts-model-hint"></div>
+            </div>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="cfg-tts-protocol" />
+            <span>兼容文本协议（模型不支持工具调用时，用 <code>[voice:文本]</code> 触发）</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="cfg-tts-withtext" />
+            <span>语音消息里附带文字</span>
+          </label>
+
+          <div class="form-row">
+            <label for="tts-preview-text">试听文本</label>
+            <input id="tts-preview-text" type="text" value="你好，我是机器人，这是试听语音。" />
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-tts-preview" type="button">试听当前音色</button>
+            <button class="btn btn-small" id="btn-tts-stop" type="button" hidden>停止</button>
+          </div>
+          <div class="result" id="tts-preview-result"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>语音识别</h2></div>
+          <p class="muted">
+            开启后，用户发来的语音会被转成文字，机器人就能「听懂」了（走的是「AI 对话」里填的那个 API Key）。
+          </p>
+          <label class="check">
+            <input type="checkbox" id="cfg-asr-enabled" />
+            <span>识别用户发来的语音（听懂语音消息）</span>
+          </label>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-asr-model">识别模型</label>
+              <select id="cfg-asr-model"></select>
+              <div class="field-hint" id="asr-model-hint"></div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-asr-maxchars">识别结果上限（字）</label>
+              <input id="cfg-asr-maxchars" type="number" min="20" max="2000" step="10" />
+            </div>
+          </div>
+
+          <hr />
+
+          <p class="muted">
+            测试识别：粘贴一条语音的下载地址（例如刚收到的 QQ 语音链接），点下面的按钮看能否转成文字。
+          </p>
+          <div class="form-row">
+            <label for="asr-test-url">语音地址</label>
+            <input id="asr-test-url" type="text" placeholder="https://multimedia.nt.qq.com.cn/download?..." />
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-asr-test" type="button">测试识别</button>
+            <button class="btn btn-small" id="btn-asr-fill-last" type="button">用最近一条收到的语音</button>
+          </div>
+          <div class="result" id="asr-test-result"></div>
+        </div>
+        </div>
+
+        <div class="settings-panel" data-settings-panel="security">
+          <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>控制台安全</h2></div>
+          <p class="muted">
+            默认只监听 <code>127.0.0.1</code> 时无需登录。若要让局域网访问（监听 <code>0.0.0.0</code>），
+            <strong>必须先设置密码并启用登录</strong>，否则任何能连上的人都能操作你的机器人。
+          </p>
+          <div class="form-row">
+            <label>当前状态</label>
+            <div id="auth-status" class="muted">尚未设置密码</div>
+            <div class="field-hint" id="auth-hint"></div>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="cfg-auth-enabled" />
+            <span>启用登录（打开控制台需要输入密码）</span>
+          </label>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-auth-password">设置/修改密码</label>
+              <input id="cfg-auth-password" type="password" autocomplete="new-password" placeholder="至少 6 位" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-auth-password2">再输一次</label>
+              <input id="cfg-auth-password2" type="password" autocomplete="new-password" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="btn-save-password" type="button">保存密码</button>
+            <button class="btn btn-small" id="btn-logout" type="button">退出登录</button>
+          </div>
+          <div class="result" id="auth-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>配置版本</h2></div>
+          <p class="muted">
+            每次改动配置前会自动存一份快照，改坏了可以一键退回。
+            最多保留 30 份，回滚前也会先留一份，所以回滚本身也能反悔。
+          </p>
+          <div class="btn-row">
+            <button class="btn" id="btn-snapshot-create" type="button">现在存一份</button>
+            <button class="btn btn-small" id="btn-snapshot-refresh" type="button">刷新列表</button>
+          </div>
+          <div class="result" id="snapshot-result"></div>
+          <div class="snapshot-list" id="snapshot-list"></div>
+        </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 插件 ───────────────────────────────────────── -->
+      <section class="view" id="view-plugins">
+        <header class="view-head">
+          <h1>插件</h1>
+          <div class="actions">
+            <button class="btn" id="btn-plugin-reload-all" type="button">全部重载</button>
+          </div>
+        </header>
+        <div class="toast-slot" id="plugin-toast"></div>
+
+        <div class="card">
+          <div class="card-head"><h2>从 GitHub 安装</h2></div>
+          <p class="muted">
+            填仓库地址即可下载安装，支持 <code>owner/repo</code> 简写。
+            支持 JavaScript（ESM）插件与本程序协议的 Python 插件；
+            AstrBot 的 Python 插件会提示不兼容。
+          </p>
+          <div class="form-row">
+            <label for="plugin-install-repo">仓库地址</label>
+            <input id="plugin-install-repo" type="text" placeholder="https://github.com/owner/repo 或 owner/repo" autocomplete="off" />
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="plugin-install-name">安装目录名（留空用仓库名）</label>
+              <input id="plugin-install-name" type="text" placeholder="如：my-plugin" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="plugin-install-ref">分支 / 标签（留空用默认分支）</label>
+              <input id="plugin-install-ref" type="text" placeholder="main" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="plugin-install-subdir">子目录（可选）</label>
+              <input id="plugin-install-subdir" type="text" placeholder="如：packages/my-plugin" autocomplete="off" />
+            </div>
+          </div>
+          <details class="manual">
+            <summary>私有仓库 / 高级</summary>
+            <div class="form-row">
+              <label for="plugin-install-token">GitHub Token（仅私有仓库需要）</label>
+              <input id="plugin-install-token" type="password" placeholder="ghp_..." autocomplete="off" />
+              <div class="field-hint">仅用于本次下载，不会保存到配置</div>
+            </div>
+          </details>
+          <label class="check">
+            <input type="checkbox" id="plugin-install-overwrite" />
+            <span>覆盖已安装的同名插件</span>
+          </label>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-plugin-install" type="button">安装</button>
+            <button class="btn" id="btn-plugin-preview" type="button">先看看仓库</button>
+          </div>
+          <div class="result" id="plugin-install-result"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>已安装插件</h2></div>
+          <p class="muted" id="plugin-hint">加载中…</p>
+          <div class="row-list" id="plugin-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Python 环境</h2></div>
+          <p class="muted">
+            Python 插件用的是<strong>本程序自己的协议</strong>（<code>plugin.py</code> 里写 <code>define_plugin(...)</code>）。
+            AstrBot 的插件依赖 AstrBot 框架，本程序无法运行。
+          </p>
+          <div class="row-list" id="plugin-python-status"></div>
+        </div>
+      </section>
+
+      <!-- ── 提供商 ─────────────────────────────────────── -->
+      <section class="view" id="view-providers">
+        <header class="view-head">
+          <h1>提供商与容灾</h1>
+          <div class="actions">
+            <button class="btn btn-primary" id="btn-provider-new" type="button">新增提供商</button>
+          </div>
+        </header>
+        <div class="toast-slot" id="provider-toast"></div>
+
+        <div class="card" id="provider-form" hidden>
+          <div class="card-head"><h2 id="provider-form-title">新增提供商</h2></div>
+          <input type="hidden" id="provider-edit-id" />
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="provider-edit-label">名称</label>
+              <input id="provider-edit-label" type="text" placeholder="如：DeepSeek" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="provider-edit-url">Base URL</label>
+              <input id="provider-edit-url" type="text" placeholder="https://api.deepseek.com/v1" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="provider-edit-model">模型</label>
+              <input id="provider-edit-model" type="text" placeholder="deepseek-chat" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="provider-edit-key">API Key</label>
+            <input id="provider-edit-key" type="password" placeholder="sk-..." autocomplete="off" />
+            <div class="field-hint" id="provider-edit-key-hint">留空表示不修改已保存的密钥</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-provider-save" type="button">保存</button>
+            <button class="btn" id="btn-provider-cancel" type="button">取消</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>提供商列表</h2></div>
+          <p class="muted">
+            在这里统一管理多个服务商后，可在「设置 → AI 对话」直接切换全局默认；
+            切换后对话、测试连通性、定时任务、主动消息及阿里云语音/识图/画图均会同步使用当前默认提供商。
+          </p>
+          <div class="row-list" id="provider-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>故障转移与备用通道</h2>
+            <span class="pill is-accent" id="fallback-count-pill">0 个备用</span>
+          </div>
+          <p class="muted">
+            主通道请求失败且错误类型命中下方触发条件时，按顺序自动尝试备用通道。
+            可直接从上方已有提供商一键添加，或手动新增自定义通道。
+          </p>
+          <div class="form-row">
+            <label>从已有提供商快捷添加</label>
+            <div class="input-group">
+              <select id="fallback-quick-pick">
+                <option value="">选择要加入容灾队列的提供商…</option>
+              </select>
+              <button class="btn btn-primary btn-small" id="btn-fallback-add-pick" type="button">加入备用</button>
+              <button class="btn btn-small" id="btn-fallback-new" type="button">手动新增</button>
+            </div>
+          </div>
+
+          <div class="card" id="fallback-form" hidden style="margin-top:12px;background:var(--surface-2);">
+            <div class="card-head"><h2 id="fallback-form-title">新增备用通道</h2></div>
+            <input type="hidden" id="fallback-edit-index" value="-1" />
+            <div class="form-grid">
+              <div class="form-row">
+                <label for="fallback-edit-label">名称</label>
+                <input id="fallback-edit-label" type="text" placeholder="如：备用中转" autocomplete="off" />
+              </div>
+              <div class="form-row">
+                <label for="fallback-edit-url">Base URL（留空继承主通道）</label>
+                <input id="fallback-edit-url" type="text" placeholder="https://api.example.com/v1" autocomplete="off" />
+              </div>
+              <div class="form-row">
+                <label for="fallback-edit-model">模型（留空继承主通道）</label>
+                <input id="fallback-edit-model" type="text" placeholder="gpt-4o-mini" autocomplete="off" />
+              </div>
+              <div class="form-row">
+                <label for="fallback-edit-key">API Key（留空继承主通道 / 不修改）</label>
+                <input id="fallback-edit-key" type="password" placeholder="sk-..." autocomplete="off" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-small" id="btn-fallback-save-item" type="button">确定</button>
+              <button class="btn btn-small" id="btn-fallback-cancel" type="button">取消</button>
+            </div>
+          </div>
+
+          <div class="row-list" id="fallback-list"></div>
+
+          <hr />
+          <div class="form-row">
+            <label>触发故障转移的错误类型</label>
+            <div class="checks-3" id="failover-triggers">
+              <label class="check"><input type="checkbox" value="network" /><span>网络异常 (network)</span></label>
+              <label class="check"><input type="checkbox" value="timeout" /><span>请求超时 (timeout)</span></label>
+              <label class="check"><input type="checkbox" value="server" /><span>服务端 5xx (server)</span></label>
+              <label class="check"><input type="checkbox" value="rate_limit" /><span>限流 429 (rate_limit)</span></label>
+              <label class="check"><input type="checkbox" value="auth" /><span>鉴权失败 (auth)</span></label>
+              <label class="check"><input type="checkbox" value="protocol" /><span>协议兼容 (protocol)</span></label>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-failover-save" type="button">保存容灾策略</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 知识库 ─────────────────────────────────────── -->
+      <section class="view" id="view-knowledge">
+        <header class="view-head">
+          <h1>知识库</h1>
+          <div class="actions">
+            <button class="btn btn-danger" id="btn-kb-clear" type="button">清空全部</button>
+          </div>
+        </header>
+        <div class="toast-slot" id="kb-toast"></div>
+        <p class="muted" id="kb-stats">加载中…</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>添加文档</h2></div>
+            <div class="form-row">
+              <label for="kb-new-title">标题</label>
+              <input id="kb-new-title" type="text" placeholder="如：退款政策" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="kb-new-content">内容</label>
+              <textarea id="kb-new-content" rows="8" placeholder="粘贴文档内容，或从文件导入"></textarea>
+            </div>
+            <input type="file" id="kb-file" accept=".txt,.md,.markdown,.json,.log" hidden />
+            <div class="btn-row">
+              <button class="btn btn-primary" id="btn-kb-add" type="button">添加文档</button>
+              <button class="btn" id="btn-kb-import" type="button">从文件导入</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>检索预览</h2></div>
+            <p class="muted">输入一句话，看会命中哪些片段 —— 便于判断文档写得对不对。</p>
+            <div class="form-row">
+              <label for="kb-search-input">检索词</label>
+              <input id="kb-search-input" type="text" placeholder="如：怎么退款" autocomplete="off" />
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-kb-search" type="button">检索</button>
+            </div>
+            <div id="kb-search-result"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>文档列表</h2></div>
+          <div class="row-list" id="kb-doc-list"></div>
+        </div>
+
+        <div class="card" id="kb-view" hidden>
+          <div class="card-head">
+            <h2 id="kb-view-title">文档内容</h2>
+            <button class="btn btn-small" id="btn-kb-view-close" type="button">关闭</button>
+          </div>
+          <pre class="kb-content" id="kb-view-content"></pre>
+        </div>
+      </section>
+
+      <!-- ── 定时任务 ───────────────────────────────────── -->
+      <section class="view" id="view-cron">
+        <header class="view-head">
+          <h1>定时任务</h1>
+          <div class="actions">
+            <button class="btn btn-primary" id="btn-cron-new" type="button">新增任务</button>
+          </div>
+        </header>
+        <div class="toast-slot" id="cron-toast"></div>
+        <p class="muted" id="cron-hint">加载中…</p>
+
+        <div class="card" id="cron-form" hidden>
+          <div class="card-head"><h2 id="cron-form-title">新增任务</h2></div>
+          <input type="hidden" id="cron-edit-id" />
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cron-edit-label">名称</label>
+              <input id="cron-edit-label" type="text" placeholder="如：每日早报" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="cron-edit-spec">cron 表达式</label>
+              <input id="cron-edit-spec" type="text" placeholder="0 9 * * *" autocomplete="off" />
+              <div class="btn-row" style="margin-top:6px">
+                <button class="btn btn-small" id="btn-cron-validate" type="button">校验</button>
+              </div>
+              <div class="field-hint" id="cron-spec-hint"></div>
+            </div>
+            <div class="form-row">
+              <label for="cron-edit-scope">发送到</label>
+              <select id="cron-edit-scope">
+                <option value="c2c">私聊</option>
+                <option value="group">群聊</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="cron-edit-target">目标 ID（openid）</label>
+            <input id="cron-edit-target" type="text" placeholder="用户或群的 openid" autocomplete="off" />
+          </div>
+          <div class="form-row">
+            <label for="cron-edit-text">固定文案（直接发送）</label>
+            <textarea id="cron-edit-text" rows="2" placeholder="填写后直接发这段文字"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="cron-edit-prompt">AI 提示词（现场生成）</label>
+            <textarea id="cron-edit-prompt" rows="3" placeholder="如：用轻松的语气写一段今日早报"></textarea>
+            <div class="field-hint">固定文案与提示词至少填一个；都填时优先发固定文案</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-cron-save" type="button">保存</button>
+            <button class="btn" id="btn-cron-cancel" type="button">取消</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>任务列表</h2></div>
+          <div class="row-list" id="cron-job-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>执行记录</h2></div>
+          <div class="log" id="cron-history"></div>
+        </div>
+      </section>
+
+      <!-- ── 主动消息 ───────────────────────────────────── -->
+      <section class="view" id="view-proactive">
+        <header class="view-head">
+          <h1>主动消息</h1>
+          <div class="actions">
+            <button class="btn" id="btn-proactive-refresh" type="button">刷新</button>
+            <button class="btn btn-primary" id="btn-proactive-save" type="button">保存</button>
+          </div>
+        </header>
+        <div class="toast-slot" id="proactive-toast"></div>
+        <p class="muted" id="proactive-hint">加载中…</p>
+
+        <div class="card">
+          <div class="card-head"><h2>总开关</h2></div>
+          <label class="check">
+            <input id="cfg-proactive-enabled" type="checkbox" />
+            启用主动消息（没人在说话时，机器人自己开口）
+          </label>
+          <div class="field-hint">
+            默认关闭。这个能力一旦配错——比如对陌生群发消息——后果比「不说话」严重得多，
+            所以必须手动开，且只对下面白名单里的会话生效。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>私聊</h2></div>
+          <label class="check">
+            <input id="cfg-proactive-friend-enabled" type="checkbox" />
+            启用（每隔一段时间主动找对方说话）
+          </label>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-proactive-friend-min">最短间隔（分钟）</label>
+              <input id="cfg-proactive-friend-min" type="number" min="1" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-proactive-friend-max">最长间隔（分钟）</label>
+              <input id="cfg-proactive-friend-max" type="number" min="1" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-proactive-friend-maxunans">未回复上限</label>
+              <input id="cfg-proactive-friend-maxunans" type="number" min="0" />
+            </div>
+          </div>
+          <div class="field-hint">
+            实际间隔在「最短~最长」之间随机取，避免整点报时式的机械感。
+            连续 N 次主动消息都没人回就暂停；填 0 表示不限。
+          </div>
+          <div class="form-row">
+            <label for="cfg-proactive-friend-quiet">免打扰时段</label>
+            <input id="cfg-proactive-friend-quiet" type="text" placeholder="如 1-7；可跨天 23-6；留空不限" />
+          </div>
+          <div class="form-row">
+            <label for="cfg-proactive-friend-targets">会话白名单</label>
+            <textarea id="cfg-proactive-friend-targets" rows="2" placeholder="c2c:XXXXXXXX 或直接填 openid，每行一个"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="cfg-proactive-friend-prompt">提示词</label>
+            <textarea id="cfg-proactive-friend-prompt" rows="4"></textarea>
+            <div class="field-hint">可用占位符：<code>{{current_time}}</code> 与 <code>{{unanswered_count}}</code></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>群聊</h2></div>
+          <label class="check">
+            <input id="cfg-proactive-group-enabled" type="checkbox" />
+            启用（群里长时间没人说话时主动起个话题）
+          </label>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-proactive-group-idle">安静多久后开口（分钟）</label>
+              <input id="cfg-proactive-group-idle" type="number" min="1" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-proactive-group-maxunans">未回复上限</label>
+              <input id="cfg-proactive-group-maxunans" type="number" min="0" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="cfg-proactive-group-quiet">免打扰时段</label>
+            <input id="cfg-proactive-group-quiet" type="text" placeholder="如 1-7；留空不限" />
+          </div>
+          <div class="form-row">
+            <label for="cfg-proactive-group-targets">群白名单</label>
+            <textarea id="cfg-proactive-group-targets" rows="2" placeholder="group:XXXXXXXX 或直接填群 openid，每行一个"></textarea>
+          </div>
+          <div class="form-row">
+            <label for="cfg-proactive-group-prompt">提示词</label>
+            <textarea id="cfg-proactive-group-prompt" rows="4"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>其他</h2></div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-proactive-maxchars">单条最多字数</label>
+              <input id="cfg-proactive-maxchars" type="number" min="10" max="2000" />
+            </div>
+            <div class="form-row">
+              <label for="cfg-proactive-tick">检查周期（秒）</label>
+              <input id="cfg-proactive-tick" type="number" min="5" />
+            </div>
+          </div>
+          <label class="check">
+            <input id="cfg-proactive-voice" type="checkbox" />
+            同时发一条语音（沿用「设置 → 语音」里的音色）
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>会话状态</h2></div>
+          <p class="muted" style="padding:0 16px">
+            这里列出已知会话的未回复次数与下次触发时间。「立即触发」会跳过免打扰与上限，
+            用来调试效果；「重置」相当于假装刚聊过，把计数归零并重排时间。
+          </p>
+          <div class="row-list" id="proactive-session-list"></div>
+        </div>
+      </section>
+
+      <!-- ── 表情包 ─────────────────────────────────────── -->
+      <section class="view" id="view-meme">
+        <header class="view-head">
+          <h1>表情包</h1>
+          <div class="actions">
+            <button class="btn" id="btn-meme-refresh" type="button">刷新</button>
+            <button class="btn btn-primary" id="btn-meme-save" type="button">保存</button>
+          </div>
+        </header>
+        <div class="toast-slot" id="meme-toast"></div>
+        <p class="muted" id="meme-hint">加载中…</p>
+
+        <div class="card">
+          <div class="card-head"><h2>开关</h2></div>
+          <label class="check">
+            <input id="cfg-meme-enabled" type="checkbox" />
+            启用表情包（让 AI 在回复里用表情）
+          </label>
+          <div class="field-hint">
+            开启后，可用分类会随系统提示词一起给模型。模型在回复里写
+            <code>&amp;&amp;分类名&amp;&amp;</code>，发送时会自动换成一张对应的表情图。
+            同一分类有多张时随机取，且不会连着发同一张。
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="cfg-meme-max">一条回复最多几张</label>
+              <input id="cfg-meme-max" type="number" min="0" max="5" />
+            </div>
+          </div>
+          <label class="check">
+            <input id="cfg-meme-alternative" type="checkbox" />
+            同时也认 <code>[分类]</code> 方括号写法
+          </label>
+          <div class="field-hint">
+            方括号容易误伤正常文字（比如 <code>[1]</code> 这种引用），默认只认 <code>&amp;&amp;</code>。
+          </div>
+          <label class="check">
+            <input id="cfg-meme-remove-invalid" type="checkbox" />
+            清掉「不存在的分类」标记
+          </label>
+          <div class="field-hint">不勾的话，模型写错分类名时用户会看到 <code>&amp;&amp;萨达&amp;&amp;</code> 这种原文。</div>
+          <label class="check">
+            <input id="cfg-meme-inject" type="checkbox" />
+            把分类说明写进系统提示词
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>从 GitHub 安装</h2></div>
+          <div class="form-row">
+            <label for="meme-install-repo">仓库地址</label>
+            <input id="meme-install-repo" type="text" placeholder="owner/repo 或 https://github.com/owner/repo" autocomplete="off" />
+            <div class="field-hint">
+              仓库里按 <code>memes/&lt;分类&gt;/&lt;图片&gt;</code> 放图即可；
+              可带一个 <code>manifest.json</code> 写包名与分类描述。
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="meme-install-subdir">子目录（可选）</label>
+              <input id="meme-install-subdir" type="text" placeholder="如 assets" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="meme-install-ref">分支（可选）</label>
+              <input id="meme-install-ref" type="text" placeholder="默认 main" autocomplete="off" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-meme-install" type="button">安装</button>
+          </div>
+          <div class="result" id="meme-install-result"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>已安装的资源包</h2></div>
+          <div class="row-list" id="meme-pack-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>试发</h2></div>
+          <p class="muted" style="padding:0 16px">
+            选一个分类，直接发一张到指定会话，用来确认链路通不通（不需要 AI 参与）。
+          </p>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="meme-test-category">分类</label>
+              <select id="meme-test-category"></select>
+            </div>
+            <div class="form-row">
+              <label for="meme-test-scope">发到</label>
+              <select id="meme-test-scope">
+                <option value="c2c">私聊</option>
+                <option value="group">群聊</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="meme-test-target">targetId</label>
+            <input id="meme-test-target" type="text" placeholder="用户或群的 openid" autocomplete="off" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-meme-test" type="button">发一张试试</button>
+          </div>
+          <div class="result" id="meme-test-result"></div>
+        </div>
+      </section>
+
+      <!-- ── 人格 ───────────────────────────────────────── -->
+      <section class="view" id="view-personas">
+        <header class="view-head">
+          <h1>人格</h1>
+          <div class="actions">
+            <button class="btn btn-primary" id="btn-persona-new" type="button">新增人格</button>
+          </div>
+        </header>
+        <div class="toast-slot" id="persona-toast"></div>
+        <p class="muted">
+          保存多套人设，可设默认，也能在「会话」页给单个群单独绑定。
+        </p>
+
+        <div class="card" id="persona-form" hidden>
+          <div class="card-head"><h2 id="persona-form-title">新增人格</h2></div>
+          <input type="hidden" id="persona-edit-id" />
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="persona-edit-name">名称</label>
+              <input id="persona-edit-name" type="text" placeholder="如：猫咪娘" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="persona-edit-provider">使用提供商</label>
+              <select id="persona-edit-provider">
+                <option value="">（跟随全局）</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="persona-edit-temp">温度（留空跟随全局）</label>
+              <input id="persona-edit-temp" type="number" min="0" max="2" step="0.1" placeholder="0.7" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="persona-edit-prompt">系统提示词</label>
+            <textarea id="persona-edit-prompt" rows="10" placeholder="这个角色的设定…"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-persona-save" type="button">保存</button>
+            <button class="btn" id="btn-persona-cancel" type="button">取消</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>人格列表</h2></div>
+          <div class="row-list" id="persona-list"></div>
+        </div>
+      </section>
+
+      <!-- ── 日志 ───────────────────────────────────────── -->
+      <section class="view" id="view-logs">
+        <header class="view-head">
+          <h1>日志</h1>
+          <div class="actions">
+            <button class="btn" id="btn-log-clear" type="button">清空显示</button>
+          </div>
+        </header>
+        <div class="card">
+          <div class="card-head"><h2>筛选</h2></div>
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="log-filter-level">级别</label>
+              <select id="log-filter-level">
+                <option value="all">全部</option>
+                <option value="info">信息</option>
+                <option value="warn">警告</option>
+                <option value="error">错误</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="log-filter-kw">关键词</label>
+              <input id="log-filter-kw" type="text" placeholder="按内容过滤" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>日志内容</h2></div>
+          <div class="log" id="log-center"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
