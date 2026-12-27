@@ -2,6 +2,7 @@
   "name": "qqbot-console",
   "version": "1.4.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "QQ 机器人控制台：扫码绑定 + 可视化 GUI 管理与操控",
   "engines": {
