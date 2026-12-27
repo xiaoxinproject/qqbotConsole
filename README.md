@@ -2,6 +2,10 @@
 
 本地运行的 QQ 机器人管理面板：扫码绑定机器人、可视化配置 AI 对话、实时查看收发消息与会话历史。
 
+## 开源协议
+
+本项目采用 [MIT License](LICENSE) 开源协议。
+
 - 收发消息用腾讯官方 SDK [`@tencent-connect/qqbot-nodejs`](https://github.com/tencent-connect/qqbot-nodejs)
 - 扫码绑定用官方 SDK [`@tencent-connect/qqbot-connector`](https://www.npmjs.com/package/@tencent-connect/qqbot-connector)
 - 界面是本地 Web 控制台，`node` 内置 `http` + 原生 ESM，**零构建**
